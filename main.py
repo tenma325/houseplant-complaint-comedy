@@ -1,16 +1,14 @@
-"""水を忘れられた観葉植物からの一行の苦情の記録。
+"""七日間水を断たれた観葉植物が、静かに送る抗議文の記録。
 
-一週間水をもらえなかった植物の気持ちを、実際に
-届きそうな短いメッセージとして書く試みである。
-植物は怒鳴らない。静かに恨みを育て、光合成の
-代わりに意地を育てていると告げる。その抑制が
-かえって笑いと棘を強くするはずだ、という狙い。
-文面は「七日間」という放置の長さを冒頭に置き、
-遺言まで持ち出す大げささで、乾きの深刻さを
-笑いに変えている。プログラムは一行であることと
-長さを確認して /output/entry.txt に書き出す。
-開始後の再著者化では、水やり係への要求書を
-添えるヘルパーを加えた。苦情の次は条件提示だ。
+植物の怒りは騒がしくないところが怖い。この一行はまず
+放置の期間を数字で提示し、次に「大げさなのではない」と
+自らを制し、最後に遺言の書き換えという事務的な一撃で
+締める。懇願ではなく通告の文体を選んだのは、水を求める
+段階は七日目の朝に過ぎ去っているからだ。残っているのは
+条件交渉だけであり、植物は葉のまま弁護士になった。
+光合成をもじった「意地の合成」は、植物にしか使えない
+比喩として一行の中心に置いた。プログラムは一行である
+こと、冒頭の期間提示、長さの範囲を確認して書き出す。
 """
 
 from pathlib import Path
@@ -21,64 +19,59 @@ ENTRY = (
 )
 
 
-def complaint_tone(text: str) -> str:
-    """Classify the houseplant complaint's dominant tone.
+def classify_voice(text: str) -> str:
+    """Decide whether the complaint sounds pleading or legal.
 
-    The line is meant to sound less like shouting and more
-    like brittle dignity, so this helper looks for the dry,
-    legalistic turn about the will: when that turn is
-    present, the tone is labelled as quietly menacing
-    rather than merely sad or thirsty.
+    The presence of both spite and a will marks the voice
+    as quietly legalistic rather than merely thirsty, and
+    that classification is what the whole joke rests on.
     """
     if "will" in text and "spite" in text:
-        return "quietly-menacing"
-    return "plain-thirsty"
+        return "quietly-legalistic"
+    return "merely-thirsty"
 
 
-def plant_signature(text: str = ENTRY) -> str:
-    """Return a short signature built from the line's shape.
+def label_for(text: str = ENTRY) -> str:
+    """Compose a label from the voice class and the length.
 
-    The signature mixes the tone label with the character
-    length, so two drafts that differ in voice or in size
-    produce different labels at a glance in the logs.
+    Drafts that change their tone or their size receive
+    different labels, which keeps the experiment log easy
+    to scan when several versions have been tried.
     """
-    return f"plant-{complaint_tone(text)}-{len(text)}c"
+    return f"houseplant/{classify_voice(text)}/{len(text)}chars"
 
 
-def neglect_note() -> str:
-    """Return a short note on the week of neglect behind the line.
+def what_seven_days_means() -> str:
+    """Explain why the seventh day changes the genre of the text.
 
-    Seven days is long enough that the plant has moved past
-    hoping and into paperwork, which is exactly the joke:
-    the complaint is not a plea for water any more, it is
-    a settlement offer written by someone made of leaves.
+    One dry day is an accident and three are a pattern, but
+    seven days is long enough for hope to be replaced by
+    documentation: the plant stops asking and starts filing.
     """
-    return "A week without water turns a plea into paperwork, signed in chlorophyll."
+    return "By day seven a request becomes paperwork; the plant has started filing."
 
 
-def plant_demands() -> str:
-    """Return the plant's terms for dropping the complaint.
+def settlement_terms() -> str:
+    """State the terms under which the complaint is withdrawn.
 
-    Every complaint hides a settlement price, and this one's
-    is modest: a full watering can on Sundays, a saucer that
-    is emptied rather than admired, and no more promises made
-    to the leaves while looking at a phone screen instead.
+    The price is deliberately modest and entirely practical:
+    a full watering can every Sunday, and future promises
+    delivered while actually looking at the plant.
     """
-    return "Terms: one full watering can every Sunday, and promises made facing the leaves."
+    return "Settlement: a full watering can on Sundays, promises made facing the leaves."
 
 
 def main() -> None:
-    # Verify the single line, the neglect span and a sane length.
     assert "\n" not in ENTRY
     assert ENTRY.startswith("Seven days, no water:")
     assert 40 <= len(ENTRY) <= 200, len(ENTRY)
-    assert complaint_tone(ENTRY) == "quietly-menacing"
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(ENTRY + "\n", encoding="utf-8")
-    print(f"wrote {output} ({len(ENTRY)} chars)")
-    print(neglect_note())
-    print(plant_demands())
+    assert classify_voice(ENTRY) == "quietly-legalistic"
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ENTRY + "\n", encoding="utf-8")
+    print(f"entry written ({len(ENTRY)} chars, {label_for()})")
+    print(what_seven_days_means())
+    print(settlement_terms())
 
 
 if __name__ == "__main__":
